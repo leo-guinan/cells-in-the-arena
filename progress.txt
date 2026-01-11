@@ -28,3 +28,14 @@ Thread: https://ampcode.com/threads/T-019bad7a-4590-74df-81a9-5b60508509ab
   - Use `npt.NDArray[np.floating[Any]]` for numpy array type hints with strict mypy
   - Import `Any` from typing, not from np.typing
 ---
+
+## 2026-01-11 - US-003
+Thread: https://ampcode.com/threads/T-019bad7b-c394-74eb-9ced-0e82c70d3d66
+- Added Task dataclass to entities.py with id, required_capabilities, difficulty, time_pressure, payoff fields
+- Implemented can_satisfy(capabilities) method that checks if all capability dimensions meet requirements
+- Exported Task from package __init__.py
+- Files changed: cells_arena/entities.py, cells_arena/__init__.py
+- **Learnings for future iterations:**
+  - Task.can_satisfy uses np.all() to compare capabilities element-wise
+  - Return bool() wrapper needed for mypy strict mode with numpy boolean results
+---
