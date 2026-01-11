@@ -1,0 +1,17 @@
+## Codebase Patterns
+- Use `mypy --strict cells_arena tests` for typecheck verification
+- Dependencies installed via `pip install -e ".[dev]"`
+- Tests run with `pytest --tb=short`
+---
+
+## 2026-01-11 - US-001
+Thread: https://ampcode.com/threads/T-019bad78-c293-73cd-9da5-85364a5c91cf
+- Created cells_arena/ package with __init__.py exporting Config
+- Created config.py with Config dataclass (T1=0.4, T2=0.7, delta_t=5, interaction_density=1.0, preference_dimensions=5)
+- Created tests/ directory with conftest.py and config fixture
+- Created pyproject.toml with numpy, pytest, hypothesis, mypy dependencies
+- Files changed: cells_arena/__init__.py, cells_arena/config.py, tests/__init__.py, tests/conftest.py, pyproject.toml
+- **Learnings for future iterations:**
+  - Project uses Python 3.10+ with strict mypy
+  - Package installed in editable mode for development
+---
