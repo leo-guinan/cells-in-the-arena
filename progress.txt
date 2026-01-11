@@ -90,3 +90,17 @@ Thread: https://ampcode.com/threads/T-019bad81-5bcb-722d-9338-16643325183b
   - Use property with private field + lazy import for cross-module enum fields to avoid circular imports
   - Default enum value via lazy getter avoids import-time issues
 ---
+
+## 2026-01-11 - US-008
+Thread: https://ampcode.com/threads/T-019bad82-eae1-72ca-83a9-aa0fb317e3a0
+- Added evaluate_cell_state(cell, config) -> CellState function to state_machines.py
+- Implements state machine: Stable -> Strained (cost > T1), Strained -> FissionCandidate (cost > T2 for delta_t steps)
+- Added trigger_split() function for FissionCandidate -> Split transition
+- All transitions logged to cell.history
+- Exported evaluate_cell_state and trigger_split from package __init__.py
+- Files changed: cells_arena/state_machines.py, cells_arena/__init__.py
+- **Learnings for future iterations:**
+  - Use TYPE_CHECKING for imports that would cause circular dependencies
+  - State machine functions modify cell in place and return new state
+  - strain_duration increments each step while cost > T1, resets when cost drops
+---
