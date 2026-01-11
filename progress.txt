@@ -104,3 +104,15 @@ Thread: https://ampcode.com/threads/T-019bad82-eae1-72ca-83a9-aa0fb317e3a0
   - State machine functions modify cell in place and return new state
   - strain_duration increments each step while cost > T1, resets when cost drops
 ---
+
+## 2026-01-11 - US-009
+Thread: https://ampcode.com/threads/T-019bad84-5ae8-75f5-ade3-dee2fe370b04
+- Created fission.py with is_fission_eligible(cell, previous_variance, config) -> bool
+- Eligible when: coordination_cost > T2 AND alignment_variance > previous_variance AND members >= 2
+- Returns False for cells with < 2 members
+- Exported is_fission_eligible from package __init__.py
+- Files changed: cells_arena/fission.py, cells_arena/__init__.py
+- **Learnings for future iterations:**
+  - Fission module uses TYPE_CHECKING for type hints to avoid circular imports
+  - Fission eligibility requires both threshold breach AND variance increase
+---
