@@ -12,3 +12,4 @@ class Config:
     delta_t: int = 5
     interaction_density: float = 1.0
     preference_dimensions: int = 5
+    fusion_timeout: int = 5

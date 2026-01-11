@@ -132,3 +132,13 @@ Thread: https://ampcode.com/threads/T-019bad85-bcaf-72bc-ae55-0fc18461b746
   - Lazy import of Cell class inside split() to avoid circular imports
   - Sets must convert to list before sorting operations
 ---
+
+## 2026-01-11 - US-011
+Thread: https://ampcode.com/threads/T-019bad88-bea7-7129-823c-569df9276d0d
+- Added FusionState enum to state_machines.py with states: Separate, FusionProposed, FusionActive, FusionResolved
+- Exported FusionState from package __init__.py
+- Files changed: cells_arena/state_machines.py, cells_arena/__init__.py
+- **Learnings for future iterations:**
+  - FusionState follows same pattern as CellState - simple enum with auto() values
+  - Fusion states represent the lifecycle of temporary coordination between cells
+---

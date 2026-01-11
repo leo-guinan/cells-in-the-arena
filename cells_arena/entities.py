@@ -24,6 +24,14 @@ class Member:
     coordination_tolerance: float
     task_affinity: npt.NDArray[np.floating[Any]]
 
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Member):
+            return NotImplemented
+        return self.id == other.id
+
+    def __hash__(self) -> int:
+        return hash(self.id)
+
 
 @dataclass
 class Task:
