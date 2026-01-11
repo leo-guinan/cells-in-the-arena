@@ -145,6 +145,34 @@ This project is an experimental demo / research artifact.
 
 The goal is clarity, not completeness.
 
+## Configuration & Threshold Tuning
+
+`cells_arena.config.Config` exposes the knobs that govern strain, fission, and fusion pressure.
+
+```
+from cells_arena.config import Config
+from cells_arena.simulation import Simulation
+
+config = Config(
+    T1=0.4,
+    T2=0.7,
+    delta_t=5,
+    fusion_timeout=5,
+)
+
+simulation = Simulation(config=config)
+```
+
+| Threshold | Recommended range | Why |
+|-----------|------------------|-----|
+| `T1` (strain) | `0.3` – `0.5` | Below `0.3` cells stay strained forever; above `0.5` they ignore misalignment. |
+| `T2` (fission) | `0.6` – `0.8` | Must sit meaningfully above `T1` so splits happen only when tension is sustained. |
+| `delta_t` (duration) | `3` – `10` | Too short and spikes split cells; too long and dysfunction persists. |
+
+`fusion_timeout` (default `5`) bounds how long a fusion context can stay active before auto-resolving.
+
+The `cells_arena.advisor.DefaultAdvisor` implements the non-directive `Advisor` protocol: it computes the same metrics already available to the simulation, reports threshold breaches, and *proposes* fission or fusion opportunities without changing any state.
+
 ---
 
 ## One‑Line Summary

@@ -1,0 +1,144 @@
+## Codebase Patterns
+- Use `mypy --strict cells_arena tests` for typecheck verification
+- Dependencies installed via `pip install -e ".[dev]"`
+- Tests run with `pytest --tb=short`
+- For numpy array type hints: use `npt.NDArray[np.floating[Any]]` with `Any` imported from typing
+- Avoid circular imports: use lazy imports inside methods when entities need metrics
+---
+
+## 2026-01-11 - US-001
+Thread: https://ampcode.com/threads/T-019bad78-c293-73cd-9da5-85364a5c91cf
+- Created cells_arena/ package with __init__.py exporting Config
+- Created config.py with Config dataclass (T1=0.4, T2=0.7, delta_t=5, interaction_density=1.0, preference_dimensions=5)
+- Created tests/ directory with conftest.py and config fixture
+- Created pyproject.toml with numpy, pytest, hypothesis, mypy dependencies
+- Files changed: cells_arena/__init__.py, cells_arena/config.py, tests/__init__.py, tests/conftest.py, pyproject.toml
+- **Learnings for future iterations:**
+  - Project uses Python 3.10+ with strict mypy
+  - Package installed in editable mode for development
+---
+
+## 2026-01-11 - US-002
+Thread: https://ampcode.com/threads/T-019bad7a-4590-74df-81a9-5b60508509ab
+- Created entities.py with Member dataclass
+- Member has id, preference_vector (NDArray), coordination_tolerance (float), task_affinity (NDArray)
+- Added create_member() factory for random or specified preferences using config.preference_dimensions
+- Exported Member and create_member from package __init__.py
+- Files changed: cells_arena/entities.py, cells_arena/__init__.py
+- **Learnings for future iterations:**
+  - Use `npt.NDArray[np.floating[Any]]` for numpy array type hints with strict mypy
+  - Import `Any` from typing, not from np.typing
+---
+
+## 2026-01-11 - US-003
+Thread: https://ampcode.com/threads/T-019bad7b-c394-74eb-9ced-0e82c70d3d66
+- Added Task dataclass to entities.py with id, required_capabilities, difficulty, time_pressure, payoff fields
+- Implemented can_satisfy(capabilities) method that checks if all capability dimensions meet requirements
+- Exported Task from package __init__.py
+- Files changed: cells_arena/entities.py, cells_arena/__init__.py
+- **Learnings for future iterations:**
+  - Task.can_satisfy uses np.all() to compare capabilities element-wise
+  - Return bool() wrapper needed for mypy strict mode with numpy boolean results
+---
+
+## 2026-01-11 - US-004
+Thread: https://ampcode.com/threads/T-019bad7c-f71e-735f-acd0-f9f8fbd5aae9
+- Created metrics.py with alignment_variance(members, norm_vector) function
+- Formula: mean of euclidean distances from member preference vectors to norm vector
+- Returns 0.0 for empty or single-member sets
+- Exported alignment_variance from package __init__.py
+- Files changed: cells_arena/metrics.py, cells_arena/__init__.py
+- **Learnings for future iterations:**
+  - Use np.linalg.norm() for euclidean distance calculation
+  - Wrap numpy results with float() for strict mypy compatibility
+---
+
+## 2026-01-11 - US-005
+Thread: https://ampcode.com/threads/T-019bad7e-43f5-754a-9fd3-e4b7263bc3b3
+- Added coordination_cost(member_count, alignment_variance, interaction_density) to metrics.py
+- Formula: member_count * alignment_variance * interaction_density
+- Returns float >= 0
+- Exported coordination_cost from package __init__.py
+- Files changed: cells_arena/metrics.py, cells_arena/__init__.py
+- **Learnings for future iterations:**
+  - Simple formula metrics just need multiplication and float() wrapper for mypy
+---
+
+## 2026-01-11 - US-006
+Thread: https://ampcode.com/threads/T-019bad7f-876f-738c-9be7-7fbc1e1a4136
+- Added Cell dataclass to entities.py with id, members, local_goal, trust_level, history fields
+- Added norm_vector property computed as mean of member preference vectors using np.vstack and np.mean
+- Added alignment_variance property using metrics.alignment_variance()
+- Added coordination_cost property using metrics.coordination_cost()
+- Used lazy imports inside property methods to avoid circular import (entities imports metrics at runtime)
+- Exported Cell from package __init__.py
+- Files changed: cells_arena/entities.py, cells_arena/__init__.py
+- **Learnings for future iterations:**
+  - Use lazy imports inside methods to avoid circular dependencies between entities and metrics
+  - Use `from __future__ import annotations` for forward references in type hints
+  - np.vstack + np.mean(axis=0) is the pattern for computing mean of multiple arrays
+---
+
+## 2026-01-11 - US-007
+Thread: https://ampcode.com/threads/T-019bad81-5bcb-722d-9338-16643325183b
+- Created state_machines.py with CellState enum (Stable, Strained, FissionCandidate, Split)
+- Added state property (with private _state field) and strain_duration field to Cell class
+- Used lazy import inside state property getter to avoid circular import with state_machines
+- Exported CellState from package __init__.py
+- Files changed: cells_arena/state_machines.py, cells_arena/entities.py, cells_arena/__init__.py
+- **Learnings for future iterations:**
+  - Use property with private field + lazy import for cross-module enum fields to avoid circular imports
+  - Default enum value via lazy getter avoids import-time issues
+---
+
+## 2026-01-11 - US-008
+Thread: https://ampcode.com/threads/T-019bad82-eae1-72ca-83a9-aa0fb317e3a0
+- Added evaluate_cell_state(cell, config) -> CellState function to state_machines.py
+- Implements state machine: Stable -> Strained (cost > T1), Strained -> FissionCandidate (cost > T2 for delta_t steps)
+- Added trigger_split() function for FissionCandidate -> Split transition
+- All transitions logged to cell.history
+- Exported evaluate_cell_state and trigger_split from package __init__.py
+- Files changed: cells_arena/state_machines.py, cells_arena/__init__.py
+- **Learnings for future iterations:**
+  - Use TYPE_CHECKING for imports that would cause circular dependencies
+  - State machine functions modify cell in place and return new state
+  - strain_duration increments each step while cost > T1, resets when cost drops
+---
+
+## 2026-01-11 - US-009
+Thread: https://ampcode.com/threads/T-019bad84-5ae8-75f5-ade3-dee2fe370b04
+- Created fission.py with is_fission_eligible(cell, previous_variance, config) -> bool
+- Eligible when: coordination_cost > T2 AND alignment_variance > previous_variance AND members >= 2
+- Returns False for cells with < 2 members
+- Exported is_fission_eligible from package __init__.py
+- Files changed: cells_arena/fission.py, cells_arena/__init__.py
+- **Learnings for future iterations:**
+  - Fission module uses TYPE_CHECKING for type hints to avoid circular imports
+  - Fission eligibility requires both threshold breach AND variance increase
+---
+
+## 2026-01-11 - US-010
+Thread: https://ampcode.com/threads/T-019bad85-bcaf-72bc-ae55-0fc18461b746
+- Implemented split(cell) -> tuple[Cell, Cell] function in fission.py
+- Uses PCA-based partitioning: sorts members by projection onto first principal component, splits in half
+- Child cells inherit parent ID in history list
+- Child cells have fresh state (Stable via _state=None) and strain_duration=0
+- All members preserved - union of children equals parent members
+- Added helper function _sort_by_first_principal_component for PCA sorting
+- Exported split from package __init__.py
+- Files changed: cells_arena/fission.py, cells_arena/__init__.py
+- **Learnings for future iterations:**
+  - Use np.linalg.svd for PCA - vh[0] gives first principal component direction
+  - Lazy import of Cell class inside split() to avoid circular imports
+  - Sets must convert to list before sorting operations
+---
+
+## 2026-01-11 - US-011
+Thread: https://ampcode.com/threads/T-019bad88-bea7-7129-823c-569df9276d0d
+- Added FusionState enum to state_machines.py with states: Separate, FusionProposed, FusionActive, FusionResolved
+- Exported FusionState from package __init__.py
+- Files changed: cells_arena/state_machines.py, cells_arena/__init__.py
+- **Learnings for future iterations:**
+  - FusionState follows same pattern as CellState - simple enum with auto() values
+  - Fusion states represent the lifecycle of temporary coordination between cells
+---
