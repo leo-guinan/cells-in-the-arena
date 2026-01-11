@@ -51,3 +51,14 @@ Thread: https://ampcode.com/threads/T-019bad7c-f71e-735f-acd0-f9f8fbd5aae9
   - Use np.linalg.norm() for euclidean distance calculation
   - Wrap numpy results with float() for strict mypy compatibility
 ---
+
+## 2026-01-11 - US-005
+Thread: https://ampcode.com/threads/T-019bad7e-43f5-754a-9fd3-e4b7263bc3b3
+- Added coordination_cost(member_count, alignment_variance, interaction_density) to metrics.py
+- Formula: member_count * alignment_variance * interaction_density
+- Returns float >= 0
+- Exported coordination_cost from package __init__.py
+- Files changed: cells_arena/metrics.py, cells_arena/__init__.py
+- **Learnings for future iterations:**
+  - Simple formula metrics just need multiplication and float() wrapper for mypy
+---

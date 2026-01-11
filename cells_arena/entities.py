@@ -1,13 +1,18 @@
 """Entity definitions for the simulation."""
 
-from dataclasses import dataclass
-from typing import Any
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, Any
 import uuid
 
 import numpy as np
 import numpy.typing as npt
 
 from cells_arena.config import Config
+
+if TYPE_CHECKING:
+    pass
 
 
 @dataclass
@@ -81,3 +86,54 @@ def create_member(
         coordination_tolerance=coordination_tolerance,
         task_affinity=task_affinity,
     )
+
+
+@dataclass
+class Cell:
+    """A cell containing members with computed metrics.
+
+    Lineage is tracked via history (list of parent cell IDs).
+    """
+
+    id: str
+    members: set[Member]
+    local_goal: str
+    trust_level: float
+    history: list[str] = field(default_factory=list)
+
+    @property
+    def norm_vector(self) -> npt.NDArray[np.floating[Any]]:
+        """Compute the norm vector as mean of member preference vectors.
+
+        Returns:
+            Mean preference vector of all members. Returns zeros if no members.
+        """
+        if not self.members:
+            return np.zeros(1, dtype=np.float64)
+
+        vectors = [m.preference_vector for m in self.members]
+        stacked: npt.NDArray[np.floating[Any]] = np.vstack(vectors)
+        result: npt.NDArray[np.floating[Any]] = np.mean(stacked, axis=0)
+        return result
+
+    @property
+    def alignment_variance(self) -> float:
+        """Compute alignment variance for this cell.
+
+        Returns:
+            Mean euclidean distance of member preferences from norm_vector.
+        """
+        from cells_arena.metrics import alignment_variance as compute_variance
+
+        return compute_variance(self.members, self.norm_vector)
+
+    @property
+    def coordination_cost(self) -> float:
+        """Compute coordination cost for this cell.
+
+        Uses formula: member_count * alignment_variance * interaction_density.
+        Note: Uses default interaction_density of 1.0.
+        """
+        from cells_arena.metrics import coordination_cost as compute_cost
+
+        return compute_cost(len(self.members), self.alignment_variance, 1.0)
