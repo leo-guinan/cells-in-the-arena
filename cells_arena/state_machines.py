@@ -19,6 +19,15 @@ class CellState(Enum):
     Split = auto()
 
 
+class FusionState(Enum):
+    """Fusion lifecycle states for temporary coordination between cells."""
+
+    Separate = auto()
+    FusionProposed = auto()
+    FusionActive = auto()
+    FusionResolved = auto()
+
+
 def evaluate_cell_state(cell: Cell, config: Config) -> CellState:
     """Evaluate and update the cell's state based on coordination cost thresholds.
 
