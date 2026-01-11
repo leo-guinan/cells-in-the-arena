@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+import uuid
+from typing import TYPE_CHECKING, Any
+
+import numpy as np
+import numpy.typing as npt
 
 if TYPE_CHECKING:
     from cells_arena.config import Config
-    from cells_arena.entities import Cell
+    from cells_arena.entities import Cell, Member
 
 
 def is_fission_eligible(
@@ -37,3 +41,88 @@ def is_fission_eligible(
         return False
 
     return True
+
+
+def split(cell: Cell) -> tuple[Cell, Cell]:
+    """Split a cell into two child cells.
+
+    Partitions members to minimize post-split alignment variance using a greedy
+    approach: sort members by their projection onto the first principal component
+    of their preference vectors, then split in half.
+
+    Args:
+        cell: The cell to split. Must have at least 2 members.
+
+    Returns:
+        A tuple of two child cells, each containing a subset of the parent's members.
+
+    Raises:
+        ValueError: If the cell has fewer than 2 members.
+    """
+    from cells_arena.entities import Cell as CellClass
+
+    if len(cell.members) < 2:
+        raise ValueError("Cannot split a cell with fewer than 2 members")
+
+    members_list = list(cell.members)
+
+    sorted_members = _sort_by_first_principal_component(members_list)
+
+    mid = len(sorted_members) // 2
+    group_a = set(sorted_members[:mid])
+    group_b = set(sorted_members[mid:])
+
+    child_a = CellClass(
+        id=str(uuid.uuid4()),
+        members=group_a,
+        local_goal=cell.local_goal,
+        trust_level=cell.trust_level,
+        history=[cell.id],
+        _state=None,
+        strain_duration=0,
+    )
+
+    child_b = CellClass(
+        id=str(uuid.uuid4()),
+        members=group_b,
+        local_goal=cell.local_goal,
+        trust_level=cell.trust_level,
+        history=[cell.id],
+        _state=None,
+        strain_duration=0,
+    )
+
+    return (child_a, child_b)
+
+
+def _sort_by_first_principal_component(
+    members: list[Member],
+) -> list[Member]:
+    """Sort members by projection onto first principal component.
+
+    Uses PCA on member preference vectors to find the direction of maximum
+    variance, then sorts members by their projection onto this direction.
+
+    Args:
+        members: List of members to sort.
+
+    Returns:
+        Members sorted by first principal component projection.
+    """
+    if len(members) <= 1:
+        return members
+
+    vectors: npt.NDArray[np.floating[Any]] = np.vstack(
+        [m.preference_vector for m in members]
+    )
+
+    centered = vectors - np.mean(vectors, axis=0)
+
+    _, _, vh = np.linalg.svd(centered, full_matrices=False)
+    first_pc: npt.NDArray[np.floating[Any]] = vh[0]
+
+    projections: npt.NDArray[np.floating[Any]] = centered @ first_pc
+
+    sorted_indices = np.argsort(projections)
+
+    return [members[int(i)] for i in sorted_indices]
