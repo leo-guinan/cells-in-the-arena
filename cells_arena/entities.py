@@ -12,7 +12,7 @@ import numpy.typing as npt
 from cells_arena.config import Config
 
 if TYPE_CHECKING:
-    pass
+    from cells_arena.state_machines import CellState
 
 
 @dataclass
@@ -100,6 +100,22 @@ class Cell:
     local_goal: str
     trust_level: float
     history: list[str] = field(default_factory=list)
+    _state: CellState | None = field(default=None, repr=False)
+    strain_duration: int = 0
+
+    @property
+    def state(self) -> CellState:
+        """Get the cell's current state. Defaults to Stable."""
+        if self._state is None:
+            from cells_arena.state_machines import CellState as CS
+
+            return CS.Stable
+        return self._state
+
+    @state.setter
+    def state(self, value: CellState) -> None:
+        """Set the cell's state."""
+        self._state = value
 
     @property
     def norm_vector(self) -> npt.NDArray[np.floating[Any]]:
