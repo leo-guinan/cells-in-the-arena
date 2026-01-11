@@ -116,3 +116,19 @@ Thread: https://ampcode.com/threads/T-019bad84-5ae8-75f5-ade3-dee2fe370b04
   - Fission module uses TYPE_CHECKING for type hints to avoid circular imports
   - Fission eligibility requires both threshold breach AND variance increase
 ---
+
+## 2026-01-11 - US-010
+Thread: https://ampcode.com/threads/T-019bad85-bcaf-72bc-ae55-0fc18461b746
+- Implemented split(cell) -> tuple[Cell, Cell] function in fission.py
+- Uses PCA-based partitioning: sorts members by projection onto first principal component, splits in half
+- Child cells inherit parent ID in history list
+- Child cells have fresh state (Stable via _state=None) and strain_duration=0
+- All members preserved - union of children equals parent members
+- Added helper function _sort_by_first_principal_component for PCA sorting
+- Exported split from package __init__.py
+- Files changed: cells_arena/fission.py, cells_arena/__init__.py
+- **Learnings for future iterations:**
+  - Use np.linalg.svd for PCA - vh[0] gives first principal component direction
+  - Lazy import of Cell class inside split() to avoid circular imports
+  - Sets must convert to list before sorting operations
+---
