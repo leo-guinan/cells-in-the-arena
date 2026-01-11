@@ -3,6 +3,7 @@
 - Dependencies installed via `pip install -e ".[dev]"`
 - Tests run with `pytest --tb=short`
 - For numpy array type hints: use `npt.NDArray[np.floating[Any]]` with `Any` imported from typing
+- Avoid circular imports: use lazy imports inside methods when entities need metrics
 ---
 
 ## 2026-01-11 - US-001
@@ -61,4 +62,19 @@ Thread: https://ampcode.com/threads/T-019bad7e-43f5-754a-9fd3-e4b7263bc3b3
 - Files changed: cells_arena/metrics.py, cells_arena/__init__.py
 - **Learnings for future iterations:**
   - Simple formula metrics just need multiplication and float() wrapper for mypy
+---
+
+## 2026-01-11 - US-006
+Thread: https://ampcode.com/threads/T-019bad7f-876f-738c-9be7-7fbc1e1a4136
+- Added Cell dataclass to entities.py with id, members, local_goal, trust_level, history fields
+- Added norm_vector property computed as mean of member preference vectors using np.vstack and np.mean
+- Added alignment_variance property using metrics.alignment_variance()
+- Added coordination_cost property using metrics.coordination_cost()
+- Used lazy imports inside property methods to avoid circular import (entities imports metrics at runtime)
+- Exported Cell from package __init__.py
+- Files changed: cells_arena/entities.py, cells_arena/__init__.py
+- **Learnings for future iterations:**
+  - Use lazy imports inside methods to avoid circular dependencies between entities and metrics
+  - Use `from __future__ import annotations` for forward references in type hints
+  - np.vstack + np.mean(axis=0) is the pattern for computing mean of multiple arrays
 ---
