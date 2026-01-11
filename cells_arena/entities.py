@@ -20,6 +20,28 @@ class Member:
     task_affinity: npt.NDArray[np.floating[Any]]
 
 
+@dataclass
+class Task:
+    """A work opportunity in the simulation."""
+
+    id: str
+    required_capabilities: npt.NDArray[np.floating[Any]]
+    difficulty: float
+    time_pressure: float
+    payoff: float
+
+    def can_satisfy(self, capabilities: npt.NDArray[np.floating[Any]]) -> bool:
+        """Check if the given capabilities can satisfy this task's requirements.
+
+        Args:
+            capabilities: A numpy array of capability values.
+
+        Returns:
+            True if all capability dimensions meet or exceed requirements.
+        """
+        return bool(np.all(capabilities >= self.required_capabilities))
+
+
 def create_member(
     config: Config,
     member_id: str | None = None,

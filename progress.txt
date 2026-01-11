@@ -2,6 +2,7 @@
 - Use `mypy --strict cells_arena tests` for typecheck verification
 - Dependencies installed via `pip install -e ".[dev]"`
 - Tests run with `pytest --tb=short`
+- For numpy array type hints: use `npt.NDArray[np.floating[Any]]` with `Any` imported from typing
 ---
 
 ## 2026-01-11 - US-001
@@ -14,4 +15,16 @@ Thread: https://ampcode.com/threads/T-019bad78-c293-73cd-9da5-85364a5c91cf
 - **Learnings for future iterations:**
   - Project uses Python 3.10+ with strict mypy
   - Package installed in editable mode for development
+---
+
+## 2026-01-11 - US-002
+Thread: https://ampcode.com/threads/T-019bad7a-4590-74df-81a9-5b60508509ab
+- Created entities.py with Member dataclass
+- Member has id, preference_vector (NDArray), coordination_tolerance (float), task_affinity (NDArray)
+- Added create_member() factory for random or specified preferences using config.preference_dimensions
+- Exported Member and create_member from package __init__.py
+- Files changed: cells_arena/entities.py, cells_arena/__init__.py
+- **Learnings for future iterations:**
+  - Use `npt.NDArray[np.floating[Any]]` for numpy array type hints with strict mypy
+  - Import `Any` from typing, not from np.typing
 ---
