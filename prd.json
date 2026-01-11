@@ -1,0 +1,392 @@
+{
+  "project": "Cells in the Arena",
+  "branchName": "ralph/m0-conceptual-spine",
+  "description": "M0 Conceptual Spine - Python simulation harness implementing coordination primitives, state machines, and fission/fusion dynamics",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Project setup and configuration",
+      "description": "As a developer, I need the project structure and configuration so I can build the simulation.",
+      "acceptanceCriteria": [
+        "Create cells_arena/ package with __init__.py",
+        "Create tests/ directory with conftest.py",
+        "Create config.py with Config dataclass containing T1 (default 0.4), T2 (default 0.7), delta_t (default 5), interaction_density (default 1.0), preference_dimensions (default 5)",
+        "Create pyproject.toml with dependencies: numpy, pytest, hypothesis, mypy",
+        "Typecheck passes (mypy --strict)"
+      ],
+      "priority": 1,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-002",
+      "title": "Define Member entity",
+      "description": "As a developer, I need a Member dataclass representing an agent with preferences.",
+      "acceptanceCriteria": [
+        "Create entities.py with Member dataclass",
+        "Member has id: str, preference_vector: np.ndarray, coordination_tolerance: float, task_affinity: np.ndarray",
+        "Add create_member() factory function for random or specified preferences",
+        "Preference vectors are n-dimensional (uses config.preference_dimensions)",
+        "Typecheck passes"
+      ],
+      "priority": 2,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-003",
+      "title": "Define Task entity",
+      "description": "As a developer, I need a Task dataclass representing work opportunities.",
+      "acceptanceCriteria": [
+        "Add Task dataclass to entities.py",
+        "Task has id: str, required_capabilities: np.ndarray, difficulty: float, time_pressure: float, payoff: float",
+        "Add can_satisfy(capabilities: np.ndarray) method returning bool",
+        "Typecheck passes"
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-004",
+      "title": "Implement alignment variance metric",
+      "description": "As a developer, I need alignment variance computed to detect preference divergence.",
+      "acceptanceCriteria": [
+        "Create metrics.py with alignment_variance(members: set[Member], norm_vector: np.ndarray) function",
+        "Formula: mean(euclidean_distance(p_i, norm_vector)) for all members",
+        "Returns 0.0 for empty or single-member sets",
+        "Typecheck passes"
+      ],
+      "priority": 4,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-005",
+      "title": "Implement coordination cost metric",
+      "description": "As a developer, I need the coordination cost formula to measure cell overhead.",
+      "acceptanceCriteria": [
+        "Add coordination_cost(member_count: int, alignment_variance: float, interaction_density: float) to metrics.py",
+        "Formula: member_count * alignment_variance * interaction_density",
+        "Returns float >= 0",
+        "Typecheck passes"
+      ],
+      "priority": 5,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-006",
+      "title": "Define Cell entity with computed properties",
+      "description": "As a developer, I need a Cell class with computed metrics.",
+      "acceptanceCriteria": [
+        "Add Cell class to entities.py with id: str, members: set[Member], local_goal: str, trust_level: float, history: list[str]",
+        "Add norm_vector property computed as mean of member preference vectors",
+        "Add alignment_variance property using metrics.alignment_variance()",
+        "Add coordination_cost property using metrics.coordination_cost()",
+        "Lineage tracked via history (list of parent cell IDs)",
+        "Typecheck passes"
+      ],
+      "priority": 6,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-007",
+      "title": "Define Cell lifecycle state enum",
+      "description": "As a developer, I need the cell lifecycle states defined.",
+      "acceptanceCriteria": [
+        "Create state_machines.py with CellState enum: Stable, Strained, FissionCandidate, Split",
+        "Add state: CellState field to Cell class (default Stable)",
+        "Add strain_duration: int field to Cell class (default 0) for tracking time in strained state",
+        "Typecheck passes"
+      ],
+      "priority": 7,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-008",
+      "title": "Implement Cell state transitions",
+      "description": "As a developer, I need cell state transition logic.",
+      "acceptanceCriteria": [
+        "Add evaluate_cell_state(cell: Cell, config: Config) -> CellState function to state_machines.py",
+        "Transition Stable -> Strained when coordination_cost > T1",
+        "Transition Strained -> FissionCandidate when coordination_cost > T2 for delta_t steps",
+        "Transition FissionCandidate -> Split on trigger (separate function)",
+        "Transitions logged to cell.history",
+        "Typecheck passes"
+      ],
+      "priority": 8,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-009",
+      "title": "Implement fission eligibility check",
+      "description": "As a developer, I need to check if a cell is eligible for fission.",
+      "acceptanceCriteria": [
+        "Create fission.py with is_fission_eligible(cell: Cell, previous_variance: float, config: Config) -> bool",
+        "Eligible when coordination_cost > T2 AND alignment_variance > previous_variance",
+        "Returns False for cells with < 2 members",
+        "Typecheck passes"
+      ],
+      "priority": 9,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-010",
+      "title": "Implement fission split logic",
+      "description": "As a developer, I need to split a cell into two child cells.",
+      "acceptanceCriteria": [
+        "Add split(cell: Cell) -> tuple[Cell, Cell] function to fission.py",
+        "Partition members to minimize post-split alignment variance (greedy: sort by first principal component, split in half)",
+        "Child cells inherit parent ID in history",
+        "Child cells have fresh state (Stable) and strain_duration = 0",
+        "All members preserved (fission is lossless)",
+        "Typecheck passes"
+      ],
+      "priority": 10,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-011",
+      "title": "Define Fusion lifecycle state enum",
+      "description": "As a developer, I need fusion lifecycle states defined.",
+      "acceptanceCriteria": [
+        "Add FusionState enum to state_machines.py: Separate, FusionProposed, FusionActive, FusionResolved",
+        "Typecheck passes"
+      ],
+      "priority": 11,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-012",
+      "title": "Implement FusionContext class",
+      "description": "As a developer, I need a FusionContext representing temporary coordination.",
+      "acceptanceCriteria": [
+        "Create fusion.py with FusionContext dataclass",
+        "FusionContext has id: str, cells: list[Cell], task: Task, state: FusionState, timeout: int, elapsed: int",
+        "Add combined_capabilities property (sum of cell norm_vectors)",
+        "FusionContext is NOT a Cell (temporary coordination layer only)",
+        "Typecheck passes"
+      ],
+      "priority": 12,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-013",
+      "title": "Implement fusion eligibility and rules",
+      "description": "As a developer, I need fusion rules to determine when cells can combine.",
+      "acceptanceCriteria": [
+        "Add can_fuse(cells: list[Cell], task: Task) -> bool to fusion.py",
+        "Fusion allowed only if no single cell can satisfy task requirements",
+        "Fusion allowed only if combined capabilities meet task thresholds",
+        "Typecheck passes"
+      ],
+      "priority": 13,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-014",
+      "title": "Implement fusion state transitions",
+      "description": "As a developer, I need fusion state transition logic.",
+      "acceptanceCriteria": [
+        "Add propose_fusion(cells: list[Cell], task: Task, timeout: int) -> FusionContext to fusion.py",
+        "Add accept_fusion(context: FusionContext) -> FusionContext transitioning to FusionActive",
+        "Add resolve_fusion(context: FusionContext, success: bool) -> FusionContext transitioning to FusionResolved",
+        "Add exit_fusion(context: FusionContext, cell: Cell) -> FusionContext for early exit",
+        "Fusion failure does not damage originating cells",
+        "Typecheck passes"
+      ],
+      "priority": 14,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-015",
+      "title": "Define simulation events",
+      "description": "As a developer, I need event types for simulation observability.",
+      "acceptanceCriteria": [
+        "Create simulation.py with Event base dataclass (timestamp: int, event_type: str)",
+        "Add CellCreatedEvent, CellSplitEvent, FusionStartedEvent, FusionResolvedEvent, StateTransitionEvent subclasses",
+        "Each event includes relevant entity IDs and metadata",
+        "Typecheck passes"
+      ],
+      "priority": 15,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-016",
+      "title": "Implement Simulation harness",
+      "description": "As a developer, I need a simulation harness to run cell dynamics.",
+      "acceptanceCriteria": [
+        "Add Simulation class to simulation.py with cells: list[Cell], tasks: list[Task], fusion_contexts: list[FusionContext], events: list[Event], time: int",
+        "Add step() method that advances one time unit",
+        "step() computes metrics, evaluates state transitions, executes fissions",
+        "step() advances fusion timeouts and resolves expired fusions",
+        "step() emits appropriate events",
+        "Typecheck passes"
+      ],
+      "priority": 16,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-017",
+      "title": "Implement Advisor protocol",
+      "description": "As a developer, I need an AI advisory interface stub for M1.",
+      "acceptanceCriteria": [
+        "Create advisor.py with Advisor Protocol defining compute_metrics(), detect_thresholds(), propose_fission(), propose_fusion()",
+        "Add DefaultAdvisor class implementing Protocol with non-generative logic (returns computed values only)",
+        "Advisor cannot enforce decisions or optimize globally (document in docstrings)",
+        "Typecheck passes"
+      ],
+      "priority": 17,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-018",
+      "title": "Unit tests for entities",
+      "description": "As a developer, I need unit tests for Member, Cell, and Task entities.",
+      "acceptanceCriteria": [
+        "Create tests/test_entities.py",
+        "Test Member creation with factory function",
+        "Test Cell norm_vector computation",
+        "Test Cell alignment_variance and coordination_cost properties",
+        "Test Task.can_satisfy() method",
+        "Tests pass"
+      ],
+      "priority": 18,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-019",
+      "title": "Unit tests for metrics",
+      "description": "As a developer, I need unit tests for metric functions.",
+      "acceptanceCriteria": [
+        "Create tests/test_metrics.py",
+        "Test alignment_variance returns 0 for single member",
+        "Test alignment_variance formula correctness with known values",
+        "Test coordination_cost formula correctness",
+        "Tests pass"
+      ],
+      "priority": 19,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-020",
+      "title": "Unit tests for state machines",
+      "description": "As a developer, I need unit tests for state transitions.",
+      "acceptanceCriteria": [
+        "Create tests/test_state_machines.py",
+        "Test Stable -> Strained transition",
+        "Test Strained -> FissionCandidate transition after delta_t",
+        "Test state remains Strained if duration < delta_t",
+        "Tests pass"
+      ],
+      "priority": 20,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-021",
+      "title": "Unit tests for fission",
+      "description": "As a developer, I need unit tests for fission logic.",
+      "acceptanceCriteria": [
+        "Create tests/test_fission.py",
+        "Test is_fission_eligible() returns correct values",
+        "Test split() produces two cells with all members preserved",
+        "Test child cells have parent in history",
+        "Tests pass"
+      ],
+      "priority": 21,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-022",
+      "title": "Unit tests for fusion",
+      "description": "As a developer, I need unit tests for fusion logic.",
+      "acceptanceCriteria": [
+        "Create tests/test_fusion.py",
+        "Test can_fuse() returns correct values",
+        "Test fusion state transitions",
+        "Test exit_fusion() does not damage originating cells",
+        "Tests pass"
+      ],
+      "priority": 22,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-023",
+      "title": "Property-based tests for fission invariants",
+      "description": "As a developer, I need property-based tests verifying fission invariants.",
+      "acceptanceCriteria": [
+        "Add hypothesis tests to tests/test_fission.py",
+        "Property: split() preserves all members (union of children == parent members)",
+        "Property: split() preserves history (parent ID in both children)",
+        "Property: post-split variance <= pre-split variance for at least one child",
+        "Tests pass with 1000+ examples"
+      ],
+      "priority": 23,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-024",
+      "title": "Property-based tests for fusion invariants",
+      "description": "As a developer, I need property-based tests verifying fusion invariants.",
+      "acceptanceCriteria": [
+        "Add hypothesis tests to tests/test_fusion.py",
+        "Property: fusion failure leaves originating cells unchanged",
+        "Property: FusionContext.combined_capabilities equals sum of cell norm_vectors",
+        "Tests pass with 1000+ examples"
+      ],
+      "priority": 24,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-025",
+      "title": "Integration tests for simulation",
+      "description": "As a developer, I need integration tests running multi-step simulations.",
+      "acceptanceCriteria": [
+        "Create tests/test_simulation.py",
+        "Test simulation runs 100 steps without error",
+        "Test events are emitted for state transitions",
+        "Test fission occurs when thresholds exceeded",
+        "Tests pass"
+      ],
+      "priority": 25,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-026",
+      "title": "Documentation: README with threshold tuning guide",
+      "description": "As a developer, I need documentation explaining threshold configuration.",
+      "acceptanceCriteria": [
+        "Update README.md with project overview",
+        "Document T1 range (0.3-0.5) with rationale",
+        "Document T2 range (0.6-0.8) with rationale",
+        "Document delta_t range (3-10 steps) with rationale",
+        "Include example usage of simulation harness",
+        "Typecheck passes"
+      ],
+      "priority": 26,
+      "passes": false,
+      "notes": ""
+    }
+  ]
+}
