@@ -3,7 +3,7 @@
 from cells_arena.config import Config
 from cells_arena.entities import Cell, Member, Task, create_member
 from cells_arena.metrics import alignment_variance, coordination_cost
-from cells_arena.state_machines import CellState
+from cells_arena.state_machines import CellState, evaluate_cell_state, trigger_split
 
 __all__ = [
     "Cell",
@@ -14,4 +14,6 @@ __all__ = [
     "alignment_variance",
     "coordination_cost",
     "create_member",
+    "evaluate_cell_state",
+    "trigger_split",
 ]
