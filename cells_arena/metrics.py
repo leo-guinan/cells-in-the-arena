@@ -31,3 +31,23 @@ def alignment_variance(
         distances.append(dist)
 
     return float(np.mean(distances))
+
+
+def coordination_cost(
+    member_count: int,
+    alignment_variance: float,
+    interaction_density: float,
+) -> float:
+    """Compute coordination cost for a cell.
+
+    Formula: member_count * alignment_variance * interaction_density
+
+    Args:
+        member_count: Number of members in the cell.
+        alignment_variance: The alignment variance of the cell.
+        interaction_density: The interaction density configuration value.
+
+    Returns:
+        Coordination cost as a float >= 0.
+    """
+    return float(member_count * alignment_variance * interaction_density)

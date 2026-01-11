@@ -39,3 +39,15 @@ Thread: https://ampcode.com/threads/T-019bad7b-c394-74eb-9ced-0e82c70d3d66
   - Task.can_satisfy uses np.all() to compare capabilities element-wise
   - Return bool() wrapper needed for mypy strict mode with numpy boolean results
 ---
+
+## 2026-01-11 - US-004
+Thread: https://ampcode.com/threads/T-019bad7c-f71e-735f-acd0-f9f8fbd5aae9
+- Created metrics.py with alignment_variance(members, norm_vector) function
+- Formula: mean of euclidean distances from member preference vectors to norm vector
+- Returns 0.0 for empty or single-member sets
+- Exported alignment_variance from package __init__.py
+- Files changed: cells_arena/metrics.py, cells_arena/__init__.py
+- **Learnings for future iterations:**
+  - Use np.linalg.norm() for euclidean distance calculation
+  - Wrap numpy results with float() for strict mypy compatibility
+---
