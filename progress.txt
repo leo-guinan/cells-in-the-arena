@@ -78,3 +78,15 @@ Thread: https://ampcode.com/threads/T-019bad7f-876f-738c-9be7-7fbc1e1a4136
   - Use `from __future__ import annotations` for forward references in type hints
   - np.vstack + np.mean(axis=0) is the pattern for computing mean of multiple arrays
 ---
+
+## 2026-01-11 - US-007
+Thread: https://ampcode.com/threads/T-019bad81-5bcb-722d-9338-16643325183b
+- Created state_machines.py with CellState enum (Stable, Strained, FissionCandidate, Split)
+- Added state property (with private _state field) and strain_duration field to Cell class
+- Used lazy import inside state property getter to avoid circular import with state_machines
+- Exported CellState from package __init__.py
+- Files changed: cells_arena/state_machines.py, cells_arena/entities.py, cells_arena/__init__.py
+- **Learnings for future iterations:**
+  - Use property with private field + lazy import for cross-module enum fields to avoid circular imports
+  - Default enum value via lazy getter avoids import-time issues
+---
